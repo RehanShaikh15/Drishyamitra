@@ -1,0 +1,14 @@
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-JWT-Extended==4.6.0
+Flask-CORS==4.0.0
+python-dotenv==1.0.0
+deepface==0.0.92
+tf-keras==2.16.0
+retina-face==0.0.17
+mtcnn==0.1.1
+groq==0.4.2
+Pillow==10.2.0
+gunicorn==21.2.0
+numpy==1.26.4
+bcrypt==4.1.2
