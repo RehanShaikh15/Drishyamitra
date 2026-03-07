@@ -59,7 +59,6 @@ export const peopleAPI = {
     delete: (id) => api.delete(`/people/${id}`),
     getPhotos: (id) => api.get(`/people/${id}/photos`),
     labelFace: (data) => api.post('/people/label', data),
-    labelFaceBatch: (data) => api.post('/people/label-batch', data),
     getUnlabeled: () => api.get('/people/unlabeled'),
     getClusters: () => api.get('/people/clusters'),
     labelClusters: (data) => api.post('/people/label-cluster', data),

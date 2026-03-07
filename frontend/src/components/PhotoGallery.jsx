@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { photosAPI } from '../services/api';
 import PhotoLightbox from './PhotoLightbox';
 
-export default function PhotoGallery({ photos, onDelete, onLabelFace }) {
+export default function PhotoGallery({ photos, onDelete }) {
     const [lightboxIndex, setLightboxIndex] = useState(null);
 
     if (!photos || photos.length === 0) {

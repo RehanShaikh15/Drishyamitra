@@ -134,60 +134,7 @@ def label_face():
     }), 200
 
 
-@people_bp.route("/label-batch", methods=["POST"])
-@jwt_required()
-def label_batch():
-    """Label multiple faces at once."""
-    user_id = int(get_jwt_identity())
-    data = request.get_json()
-    labels = data.get("labels", [])
 
-    if not labels or not isinstance(labels, list):
-        return jsonify({"error": "labels array is required"}), 400
-
-    results = []
-    for entry in labels:
-        face_id = entry.get("face_id")
-        person_name = entry.get("person_name", "").strip()
-        person_id = entry.get("person_id")
-
-        if not face_id:
-            continue
-
-        face = Face.query.get(face_id)
-        if not face:
-            continue
-
-        # Verify the face belongs to a photo owned by this user
-        photo = Photo.query.filter_by(id=face.photo_id, user_id=user_id).first()
-        if not photo:
-            continue
-
-        person = None
-        if person_id:
-            person = Person.query.filter_by(id=person_id, user_id=user_id).first()
-        elif person_name:
-            # Find or create person
-            person = Person.query.filter(
-                Person.user_id == user_id,
-                Person.name.ilike(person_name),
-            ).first()
-            if not person:
-                person = Person(user_id=user_id, name=person_name)
-                db.session.add(person)
-                db.session.flush()
-
-        if person:
-            face.person_id = person.id
-            results.append({"face_id": face.id, "person_name": person.name})
-
-    db.session.commit()
-
-    return jsonify({
-        "message": f"Labeled {len(results)} face(s)",
-        "labeled": results,
-        "count": len(results),
-    }), 200
 
 
 @people_bp.route("/unlabeled", methods=["GET"])

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import PhotoUpload from '../components/PhotoUpload';
 import PhotoGallery from '../components/PhotoGallery';
 import PersonSidebar from '../components/PersonSidebar';
-import FaceLabelModal from '../components/FaceLabelModal';
 import BatchLabelModal from '../components/BatchLabelModal';
 import DeliveryHistory from '../components/DeliveryHistory';
 import { photosAPI, peopleAPI } from '../services/api';
@@ -16,9 +15,7 @@ export default function DashboardPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [loading, setLoading] = useState(true);
     const [showUpload, setShowUpload] = useState(false);
-    const [showLabelModal, setShowLabelModal] = useState(false);
     const [showDelivery, setShowDelivery] = useState(false);
-    const [currentFace, setCurrentFace] = useState(null);
     const [showBatchModal, setShowBatchModal] = useState(false);
     const [clusterLoading, setClusterLoading] = useState(false);
 
@@ -90,18 +87,7 @@ export default function DashboardPage() {
         }
     };
 
-    const handleLabelFace = (face) => {
-        setCurrentFace(face);
-        setShowLabelModal(true);
-    };
 
-    const handleLabelComplete = () => {
-        setShowLabelModal(false);
-        setCurrentFace(null);
-        loadPeople();
-        loadUnlabeled();
-        loadPhotos();
-    };
 
     const handleShowClusters = async () => {
         if (unlabeledFaces.length > 0) {
@@ -180,19 +166,10 @@ export default function DashboardPage() {
                     <PhotoGallery
                         photos={photos}
                         onDelete={handleDeletePhoto}
-                        onLabelFace={handleLabelFace}
                     />
                 )}
             </div>
 
-            {showLabelModal && currentFace && (
-                <FaceLabelModal
-                    face={currentFace}
-                    people={people}
-                    onClose={() => { setShowLabelModal(false); setCurrentFace(null); }}
-                    onComplete={handleLabelComplete}
-                />
-            )}
 
             {showBatchModal && clusters.length > 0 && (
                 <BatchLabelModal
