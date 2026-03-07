@@ -105,6 +105,53 @@ def recognize_face(embedding, user_id, threshold=0.68):
     return best_match
 
 
+def cluster_faces(faces_with_embeddings, threshold=0.68):
+    """
+    Cluster faces by embedding similarity using union-find.
+
+    Args:
+        faces_with_embeddings: list of (face_id, embedding_vector) tuples
+        threshold: cosine similarity threshold for same-person
+
+    Returns:
+        list of clusters, each cluster is a list of face_ids
+    """
+    n = len(faces_with_embeddings)
+    if n == 0:
+        return []
+
+    # Union-Find helpers
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    # Compare all pairs and merge if similar enough
+    embeddings = [np.array(e) for _, e in faces_with_embeddings]
+    for i in range(n):
+        for j in range(i + 1, n):
+            score = cosine_similarity(embeddings[i], embeddings[j])
+            if score >= threshold:
+                union(i, j)
+
+    # Group by root
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for idx in range(n):
+        root = find(idx)
+        groups[root].append(faces_with_embeddings[idx][0])  # face_id
+
+    return list(groups.values())
+
+
 def save_face_crop(image_path, bbox, faces_folder):
     """Crop the face from the original image and save it."""
     try:

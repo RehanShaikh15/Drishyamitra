@@ -504,10 +504,155 @@
     transition: all var(--transition-fast);
 }
 
-.person-chip:hover {
+.person-chip:hover,
+.person-chip.active {
     border-color: var(--accent-primary);
     color: var(--text-primary);
     background: rgba(108, 99, 255, 0.1);
+}
+
+/* ============================================ */
+/*  Batch Label Modal                           */
+/* ============================================ */
+
+.batch-modal {
+    max-width: 720px;
+}
+
+.batch-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-lg);
+}
+
+.batch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-md);
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: var(--space-xs);
+    margin-bottom: var(--space-lg);
+}
+
+.batch-face-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast);
+}
+
+.batch-face-card:has(.batch-face-input:not(:placeholder-shown)) {
+    border-color: var(--accent-primary);
+}
+
+.batch-face-img {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+}
+
+.batch-face-input {
+    width: 100%;
+    text-align: center;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.5rem;
+}
+
+.batch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+}
+
+.batch-chips .person-chip {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
+}
+
+.batch-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-color);
+}
+
+.batch-counter {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.batch-actions {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+/* Cluster-specific overrides */
+.cluster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.cluster-card {
+    padding: var(--space-lg) var(--space-md);
+}
+
+.cluster-faces-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 56px;
+    margin-bottom: var(--space-xs);
+}
+
+.cluster-face-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-primary);
+    margin-left: -12px;
+    box-shadow: 0 0 0 1px var(--border-color);
+    transition: transform var(--transition-fast);
+}
+
+.cluster-face-thumb:first-child {
+    margin-left: 0;
+}
+
+.cluster-face-thumb:hover {
+    transform: scale(1.15);
+    z-index: 10 !important;
+}
+
+.cluster-more-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--bg-card-hover);
+    border: 2px solid var(--border-color);
+    margin-left: -12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.cluster-size-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
 }
 
 /* ============================================ */

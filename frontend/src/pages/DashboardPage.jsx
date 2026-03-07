@@ -3,6 +3,7 @@ import PhotoUpload from '../components/PhotoUpload';
 import PhotoGallery from '../components/PhotoGallery';
 import PersonSidebar from '../components/PersonSidebar';
 import FaceLabelModal from '../components/FaceLabelModal';
+import BatchLabelModal from '../components/BatchLabelModal';
 import DeliveryHistory from '../components/DeliveryHistory';
 import { photosAPI, peopleAPI } from '../services/api';
 
@@ -10,6 +11,7 @@ export default function DashboardPage() {
     const [photos, setPhotos] = useState([]);
     const [people, setPeople] = useState([]);
     const [unlabeledFaces, setUnlabeledFaces] = useState([]);
+    const [clusters, setClusters] = useState([]);
     const [selectedPerson, setSelectedPerson] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [loading, setLoading] = useState(true);
@@ -17,6 +19,8 @@ export default function DashboardPage() {
     const [showLabelModal, setShowLabelModal] = useState(false);
     const [showDelivery, setShowDelivery] = useState(false);
     const [currentFace, setCurrentFace] = useState(null);
+    const [showBatchModal, setShowBatchModal] = useState(false);
+    const [clusterLoading, setClusterLoading] = useState(false);
 
     const loadPhotos = useCallback(async () => {
         try {
@@ -45,6 +49,18 @@ export default function DashboardPage() {
             setUnlabeledFaces(res.data.faces);
         } catch (err) {
             console.error('Failed to load unlabeled faces:', err);
+        }
+    };
+
+    const loadClusters = async () => {
+        setClusterLoading(true);
+        try {
+            const res = await peopleAPI.getClusters();
+            setClusters(res.data.clusters);
+        } catch (err) {
+            console.error('Failed to load clusters:', err);
+        } finally {
+            setClusterLoading(false);
         }
     };
 
@@ -87,6 +103,13 @@ export default function DashboardPage() {
         loadPhotos();
     };
 
+    const handleShowClusters = async () => {
+        if (unlabeledFaces.length > 0) {
+            await loadClusters();
+            setShowBatchModal(true);
+        }
+    };
+
     const handleSearch = (e) => {
         e.preventDefault();
         loadPhotos();
@@ -101,11 +124,7 @@ export default function DashboardPage() {
                     setSelectedPerson(id === selectedPerson ? null : id);
                 }}
                 unlabeledCount={unlabeledFaces.length}
-                onShowUnlabeled={() => {
-                    if (unlabeledFaces.length > 0) {
-                        handleLabelFace(unlabeledFaces[0]);
-                    }
-                }}
+                onShowUnlabeled={handleShowClusters}
             />
 
             <div className="main-content">
@@ -173,6 +192,29 @@ export default function DashboardPage() {
                     onClose={() => { setShowLabelModal(false); setCurrentFace(null); }}
                     onComplete={handleLabelComplete}
                 />
+            )}
+
+            {showBatchModal && clusters.length > 0 && (
+                <BatchLabelModal
+                    clusters={clusters}
+                    people={people}
+                    onClose={() => setShowBatchModal(false)}
+                    onComplete={() => {
+                        setShowBatchModal(false);
+                        loadPeople();
+                        loadUnlabeled();
+                        loadPhotos();
+                    }}
+                />
+            )}
+
+            {clusterLoading && (
+                <div className="modal-overlay">
+                    <div className="empty-state" style={{ color: 'white' }}>
+                        <div className="loading-spinner" />
+                        <p>Clustering faces…</p>
+                    </div>
+                </div>
             )}
         </div>
     );
