@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { chatAPI, photosAPI } from '../services/api';
+import PhotoLightbox from '../components/PhotoLightbox';
 
 export default function ChatPage() {
     const [messages, setMessages] = useState([
@@ -11,6 +12,7 @@ export default function ChatPage() {
     ]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const [lightbox, setLightbox] = useState(null); // { photos, index }
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
@@ -56,6 +58,10 @@ export default function ChatPage() {
         }
     };
 
+    const handlePhotoClick = (photos, index) => {
+        setLightbox({ photos, index });
+    };
+
     return (
         <div className="chat-page">
             <div className="chat-header">
@@ -72,12 +78,13 @@ export default function ChatPage() {
 
                         {msg.data?.photos?.length > 0 && (
                             <div className="chat-photos">
-                                {msg.data.photos.slice(0, 8).map((photo) => (
+                                {msg.data.photos.slice(0, 8).map((photo, idx) => (
                                     <img
                                         key={photo.id}
                                         src={photosAPI.getPhotoUrl(photo.filename)}
                                         alt={photo.original_name}
                                         className="chat-photo-thumb"
+                                        onClick={() => handlePhotoClick(msg.data.photos, idx)}
                                     />
                                 ))}
                                 {msg.data.count > 8 && (
@@ -139,6 +146,14 @@ export default function ChatPage() {
                     {loading ? '...' : '➤'}
                 </button>
             </form>
+
+            {lightbox && (
+                <PhotoLightbox
+                    photos={lightbox.photos}
+                    initialIndex={lightbox.index}
+                    onClose={() => setLightbox(null)}
+                />
+            )}
         </div>
     );
 }
